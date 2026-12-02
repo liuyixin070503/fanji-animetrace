@@ -44,7 +44,7 @@ npm run dev        # http://localhost:5173
 | 模块 | 页面 | 负责人 | 内容 |
 | --- | --- | --- | --- |
 | 账号 | [/login](src/views/auth/LoginView.vue) · [/register](src/views/auth/RegisterView.vue) | A | 登录、注册、`?redirect=` 回跳、刷新保持登录、全局路由守卫 |
-| 番剧库 | [/library](src/views/anime/AnimeLibraryView.vue) | B | 搜索（标题/日文名/制作公司）· 标签/年份/状态组合筛选 · 三种排序 · 分页 · 双视图 · 详情弹窗 |
+| 番剧库 | [/library](src/views/anime/AnimeLibraryView.vue) | B | 四张统计卡 · 搜索（标题/日文名/制作公司/标签，300ms 防抖 + 命中高亮）· 标签/状态/年份组合筛选 · 三种排序 · 8 条/页分页 · 海报墙/列表双视图 · 详情弹窗 · 收藏 |
 | 手帐 | [/journal](src/views/journal/JournalView.vue) · [/journal/new](src/views/journal/JournalEditView.vue) · [/journal/:id](src/views/journal/JournalDetailView.vue) | C | 手帐墙（状态 tab 计数 / 排序 / 空态）· 新建/编辑表单（导入查重、进度夹取、0.5 步进评分）· 详情与二次确认删除 |
 | 论坛 | [/forum](src/views/forum/ForumListView.vue) · [/forum/new](src/views/forum/PostCreateView.vue) · [/forum/:id](src/views/forum/PostDetailView.vue) | D | 板块筛选 · 发帖 · 详情 · 评论 · 点赞 |
 | 个人中心 | [/profile](src/views/profile/ProfileView.vue) | E | 资料卡 · 状态环图 · 评分柱图 · 标签条形图 · 月度热力图 · 重置数据 |
@@ -57,6 +57,16 @@ npm run dev        # http://localhost:5173
 - **关键行为**：`?animeId=` 导入时查重并跳已有详情；进度夹在 0–总集数，状态改「看过」自动补满；评分留空存 `null` 不计均分；短评 ≤200 / 金句 ≤60 / 心情最多 3；不存在的 id 显示空态而非白屏。
 - **交互约定**：评分每颗星分左右两个热区——左半 = 0.5 档，右半 = 整数档，悬停会预览分数并显示 `x.5 / x` 提示；再点同一档取消评分。卡片「查看 / 编辑 / 删除」三个按钮常显且等宽，窄屏（≤767px）也不会溢出卡片；查看跳 `journal-detail`，编辑跳 `journal-edit`，均按路由 name 跳转。
 - **自检**：`npm run lint && npm run verify && npm run build` 全绿后再提 PR。
+
+## 番剧库模块（B 交付说明）
+
+- **一个页面 + 四个组件**：`views/anime/AnimeLibraryView.vue`（页面与筛选状态机）＋ `components/LibraryStats`（四张统计卡）、`FilterBar`（搜索/下拉/标签 chips/视图开关）、`AnimeCard`（海报卡，墙与列表共用）、`AnimeDetailModal`（详情弹窗）。全部放在 `views/anime/` 屋内，没有动 A 的 `data/`、`styles/`、`components/ui/`。
+- **数据口径**：只调 `listAnime / listJournal / getJournalByAnime / toggleFavorite`；统计卡一律走 `useStats()`，分页走 `usePagination()`，搜索防抖用 `utils/format.js` 的 `debounce(fn, 300)`，提示用 `useToast`，空态用 `EmptyState`，弹窗用 `BaseModal`。不碰 `localStorage`，不 import `seed.js`。
+- **URL 契约**：`?q=&tags=&status=&year=&sort=&page=&view=`，刷新、回退、分享链接都能复现同一屏；`page` 越界（比如手改成 `?page=9`）一律纠正回第 1 页。
+- **关键行为**：搜索多关键词取交集、命中词用 `<mark>` 高亮；标签之间取并集、标签/状态/年份/关键词之间取交集；排序为评分/年份/热度三维、各含升降序，同分按年份新→旧、热度高→低兜底，切换排序时顺序不跳；页面只有 10 部但保留 8 条/页，用来演示翻页与越界回退。
+- **双视图**：海报墙与列表是同一份 DOM，只给容器加 `.is-list` 换排列，不重新取数、不销毁卡片。
+- **收藏**：卡片星标、弹窗按钮两处同步，走 `db.toggleFavorite()`（返回 `{ favorite, entry }`）并即时刷新统计卡。
+- **自检**：`npm run lint && npm run verify && npm run build` 全绿；1440/1024/768/390 四档实测无横向滚动，海报墙 4→3→2→1 列降级正常。
 
 ## 路由表
 
