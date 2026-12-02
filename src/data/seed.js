@@ -5,8 +5,8 @@
  * 番剧目录是"静态常量"，不进 localStorage（见项目说明 6.3）；
  * 用户/手帐/帖子/评论每次 resetAll() 从这里重新生成。
  *
- * 海报暂时是占位图（public/covers/a001.jpg ~ a010.jpg，400×560）。
- * B 拿到真海报后直接替换同名文件即可，不用改代码。
+ * 海报是各作品的官方主视觉（public/covers/a001.jpg ~ a010.jpg，来源 AniList），
+ * 版权归各制作委员会所有，仅用于课程演示；换图时替换同名文件即可，不用改代码。
  */
 import { hashPassword } from '../utils/hash.js'
 import { STATUS, defaultJournalEntry, defaultPost, defaultComment } from '../types/db.js'
@@ -30,7 +30,7 @@ export const ANIME = [
     tags: ['音乐', '日常', '青春'],
     summary:
       '绰号「小孤独」的后藤一里极度认生，只敢在网上以「吉他英雄」之名弹琴。被鼓手伊地知虹夏拉进「结束乐队」后，她才开始在 Livehouse 里学着和人一起演奏。',
-    cover: { src: './covers/a001.jpg', source: '占位图', credit: '课程演示用' },
+    cover: { src: './covers/a001.jpg', source: 'https://anilist.co/anime/130003', credit: '© 制作委员会 / AniList' },
     accent: '#FF6F61',
     externalScore: 9.1,
     popularity: 96,
@@ -46,7 +46,7 @@ export const ANIME = [
     tags: ['奇幻', '治愈', '公路'],
     summary:
       '打倒魔王之后，活了一千多年的精灵魔法师芙莉莲才在勇者辛美尔的葬礼上发现：自己从没「了解人类」。她带着菲伦与休塔尔克重新上路，走向灵魂安眠之地。',
-    cover: { src: './covers/a002.jpg', source: '占位图', credit: '课程演示用' },
+    cover: { src: './covers/a002.jpg', source: 'https://anilist.co/anime/154587', credit: '© 制作委员会 / AniList' },
     accent: '#7FD9C4',
     externalScore: 9.4,
     popularity: 99,
@@ -62,7 +62,7 @@ export const ANIME = [
     tags: ['热血', '战斗', '剧情'],
     summary:
       '巨人支配的世界里，人类用五十米高墙换来百年和平。十岁的艾伦向往墙外，直到超大型巨人踏破城门、母亲被吃掉——他发誓驱逐所有巨人，却发现自己也能变成巨人。',
-    cover: { src: './covers/a003.jpg', source: '占位图', credit: '课程演示用' },
+    cover: { src: './covers/a003.jpg', source: 'https://anilist.co/anime/16498', credit: '© 制作委员会 / AniList' },
     accent: '#E8503F',
     externalScore: 9.4,
     popularity: 98,
@@ -78,7 +78,7 @@ export const ANIME = [
     tags: ['恋爱', '奇幻', '青春'],
     summary:
       '深山小镇的宫水三叶与东京少年立花泷开始定期在梦里交换身体，靠留言寻找彼此。当彗星坠落、记忆开始脱落，他们必须赶在灾难前改变命运。',
-    cover: { src: './covers/a004.jpg', source: '占位图', credit: '课程演示用' },
+    cover: { src: './covers/a004.jpg', source: 'https://anilist.co/anime/21519', credit: '© 制作委员会 / AniList' },
     accent: '#9FD3F2',
     externalScore: 9.1,
     popularity: 95,
@@ -94,7 +94,7 @@ export const ANIME = [
     tags: ['悬疑', '科幻', '剧情'],
     summary:
       '自称「凤凰院凶真」的大学生冈部伦太郎在秋叶原做古怪发明。目睹牧濑红莉栖倒在血泊、发出那条短信之后，世界线开始改变，他成了孤独的观测者。',
-    cover: { src: './covers/a005.jpg', source: '占位图', credit: '课程演示用' },
+    cover: { src: './covers/a005.jpg', source: 'https://anilist.co/anime/9253', credit: '© 制作委员会 / AniList' },
     accent: '#C7B4F2',
     externalScore: 9.6,
     popularity: 97,
@@ -110,7 +110,7 @@ export const ANIME = [
     tags: ['治愈', '剧情', '恋爱'],
     summary:
       '战后，原为军人的少女薇尔莉特成了替人代笔的「自动手记人偶」。在一封封别人的信里，她慢慢弄懂了重要之人留下的那句话，和「爱」是什么意思。',
-    cover: { src: './covers/a006.jpg', source: '占位图', credit: '课程演示用' },
+    cover: { src: './covers/a006.jpg', source: 'https://anilist.co/anime/21827', credit: '© 制作委员会 / AniList' },
     accent: '#FFB3C7',
     externalScore: 9.2,
     popularity: 93,
@@ -126,7 +126,7 @@ export const ANIME = [
     tags: ['热血', '战斗', '奇幻'],
     summary:
       '高中生虎杖悠仁吞下特级咒物「两面宿傩之指」，与诅咒之王合二为一。为完成爷爷「助人」的遗言，他进入东京咒术高专，成为「为祓除诅咒而成为诅咒」的少年。',
-    cover: { src: './covers/a007.jpg', source: '占位图', credit: '课程演示用' },
+    cover: { src: './covers/a007.jpg', source: 'https://anilist.co/anime/113415', credit: '© 制作委员会 / AniList' },
     accent: '#FFD84D',
     externalScore: 8.6,
     popularity: 94,
@@ -142,7 +142,7 @@ export const ANIME = [
     tags: ['日常', '搞笑', '家庭'],
     summary:
       '东西冷战年代，间谍「黄昏」接到任务「枭」：一周内组建家庭，潜入名校联谊会。他领养的女儿阿尼亚会读心，妻子约尔是杀手——三个各藏秘密的人，凑成了一个家。',
-    cover: { src: './covers/a008.jpg', source: '占位图', credit: '课程演示用' },
+    cover: { src: './covers/a008.jpg', source: 'https://anilist.co/anime/140960', credit: '© 制作委员会 / AniList' },
     accent: '#D8D2C4',
     externalScore: 8.6,
     popularity: 92,
@@ -158,7 +158,7 @@ export const ANIME = [
     tags: ['奇幻', '猎奇', '剧情'],
     summary:
       '世界已被探索殆尽，只剩巨洞「阿比斯」。孤儿莉可梦想成为像母亲那样的探窟家，在深渊里捡到失忆机器人雷格，两人一同下潜——每下一层，回来的代价就更高。',
-    cover: { src: './covers/a009.jpg', source: '占位图', credit: '课程演示用' },
+    cover: { src: './covers/a009.jpg', source: 'https://anilist.co/anime/97986', credit: '© 制作委员会 / AniList' },
     accent: '#8FD1B5',
     externalScore: 9.0,
     popularity: 88,
@@ -174,7 +174,7 @@ export const ANIME = [
     tags: ['科幻', '剧情', '猎奇'],
     summary:
       '公元 2000 年的「第二次冲击」之后，2015 年出现的「使徒」让人类武器全部失效。NERV 造出泛用人形兵器 EVA，把希望寄托在仅有的三名适格少年少女身上。',
-    cover: { src: './covers/a010.jpg', source: '占位图', credit: '课程演示用' },
+    cover: { src: './covers/a010.jpg', source: 'https://anilist.co/anime/30', credit: '© 制作委员会 / AniList' },
     accent: '#B9A8E8',
     externalScore: 9.3,
     popularity: 91,

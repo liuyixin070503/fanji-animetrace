@@ -98,10 +98,10 @@ Hash 模式（`createWebHashHistory`），静态托管不需要 404 回退。
 ├─ eslint.config.js            # flat config，要求 0 error
 ├─ public/
 │  ├─ bg/sakura.jpg            # 全站背景照片（1280px 宽，薄纱浓度看 --veil）
-│  └─ covers/a001–a010.jpg     # 占位海报（600×840，脚本生成）
+│  └─ covers/a001–a010.jpg     # 作品海报（约 460×650，来源 AniList）
 ├─ docs/                       # 四份协作文档 + screenshots/
 ├─ scripts/
-│  ├─ gen_covers.py            # 占位海报生成脚本（Pillow）
+│  ├─ gen_covers.py            # 海报处理脚本（Pillow，可重生成/压缩）
 │  └─ verify.mjs               # 无浏览器自检：SFC 编译 + 数据层冒烟
 └─ src/
    ├─ main.js  App.vue
@@ -229,4 +229,6 @@ npx gh-pages -d dist        # 或把 dist/ 手动推到 gh-pages 分支
 
 ## 许可
 
-课程作业用途。代码可自由参考；占位海报由 `scripts/gen_covers.py` 生成，不含第三方素材。
+课程作业用途。代码可自由参考（署名即可）。
+
+作品海报版权归各作品制作委员会所有，图片取自 [AniList](https://anilist.co) 的公开物料，仅用于课程演示与学习，不作商业用途；如需商用请自行替换为获得授权的素材。
