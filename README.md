@@ -46,7 +46,7 @@ npm run dev        # http://localhost:5173
 | 账号 | [/login](src/views/auth/LoginView.vue) · [/register](src/views/auth/RegisterView.vue) | A | 登录、注册、`?redirect=` 回跳、刷新保持登录、全局路由守卫 |
 | 番剧库 | [/library](src/views/anime/AnimeLibraryView.vue) | B | 四张统计卡 · 搜索（标题/日文名/制作公司/标签，300ms 防抖 + 命中高亮）· 标签/状态/年份组合筛选 · 三种排序 · 8 条/页分页 · 海报墙/列表双视图 · 详情弹窗 · 收藏 |
 | 手帐 | [/journal](src/views/journal/JournalView.vue) · [/journal/new](src/views/journal/JournalEditView.vue) · [/journal/:id](src/views/journal/JournalDetailView.vue) | C | 手帐墙（状态 tab 计数 / 排序 / 空态）· 新建/编辑表单（导入查重、进度夹取、0.5 步进评分）· 详情与二次确认删除 |
-| 论坛 | [/forum](src/views/forum/ForumListView.vue) · [/forum/new](src/views/forum/PostCreateView.vue) · [/forum/:id](src/views/forum/PostDetailView.vue) | D | 板块筛选 · 发帖 · 详情 · 评论 · 点赞 |
+| 论坛 | [/forum](src/views/forum/ForumListView.vue) · [/forum/new](src/views/forum/PostCreateView.vue) · [/forum/:id](src/views/forum/PostDetailView.vue) | D | 板块 tab 计数与筛选 · 三种排序（最新回复 / 最热 / 最新发布，热度=赞×2+评×3）· 6 条/页分页与 URL 同步 · 发帖校验（标题 5–40 / 正文 10–500 / 关联番剧）· 帖子详情 · 评论实时追加 · 点赞防重 |
 | 个人中心 | [/profile](src/views/profile/ProfileView.vue) | E | 资料卡 · 状态环图 · 评分柱图 · 标签条形图 · 月度热力图 · 重置数据 |
 
 ## 手帐模块（C 交付说明）
@@ -67,6 +67,15 @@ npm run dev        # http://localhost:5173
 - **双视图**：海报墙与列表是同一份 DOM，只给容器加 `.is-list` 换排列，不重新取数、不销毁卡片。
 - **收藏**：卡片星标、弹窗按钮两处同步，走 `db.toggleFavorite()`（返回 `{ favorite, entry }`）并即时刷新统计卡。
 - **自检**：`npm run lint && npm run verify && npm run build` 全绿；1440/1024/768/390 四档实测无横向滚动，海报墙 4→3→2→1 列降级正常。
+
+## 论坛模块（D 交付说明）
+
+- **三个视图**：`ForumListView.vue`（薄荷色 Hero + 板块计数 tab + 最新回复/最热/最新发布三种排序 + 6 条/页分页 + 首屏骨架与空态）、`PostCreateView.vue`（发新帖表单页，支持 `?board=` / `?animeId=` 预填）、`PostDetailView.vue`（直达/刷新、保留换行正文、关联番剧快捷卡、点赞与评论区、不存在 id 友好空态）。
+- **六个组件**：`src/components/forum/` 下的 `BoardTabs`（全部 + 四板块实时计数切换）、`PostCard`（作者头像/板块徽标/标题/两行摘要/关联番剧胶囊/点赞·评论·热度·最后回复）、`PostForm`（`useForm` 规则校验 + 失败自动定位聚焦字段）、`LikeButton`（基于 `likedBy` 防重切换，列表与详情共用）、`CommentList`（时间正序列表 + 发表框 1–200 字校验）、`CommentItem`（楼层号 + 楼主标识 + 保留换行）。
+- **数据口径**：视图层只调 `db.js` 的 `listPosts / getPost / savePost / listComments / addComment / toggleLike / listAnime / getAnime / listUsers / getSession / currentUserId` 并订阅 `dbTick`；业务组件只收 props、抛 emit，不碰 `localStorage`、不 import `seed.js`。全量帖子与互动聚合仅在 `dbTick` 变化时计算一次，切换板块、切换排序、翻页均走内存派生，无重复查库。
+- **URL 契约与热度公式**：`?board=&sort=&page=` 与地址栏双向同步，刷新、前进后退、分享链接均可复现同一状态，越界页码（如 `?page=99`）自动纠正回第 1 页；热度公式固定为 `热度 = 点赞数 × 2 + 评论数 × 3`，同分按发帖时间倒序兜底。
+- **关键交互与边界**：标题严格校验有效字数 5–40 字、正文 10–500 字，失焦与提交双重校验，越界定位并聚焦首个错误字段；空评论严格拦截（1–200 字），发送后即时追加至末尾并清空输入框；同一用户靠 `likedBy` 数组天然防重，再点取消且刷新保留；关联番剧跳番剧库或写手帐均只走 URL query，零跨模块依赖。
+- **自检**：`npm run lint && npm run verify && npm run build` 全绿；1440 / 768 / 375 多断点实测无横向滚动与遮挡。
 
 ## 路由表
 
@@ -117,7 +126,8 @@ Hash 模式（`createWebHashHistory`），静态托管不需要 404 回退。
    ├─ components/
    │  ├─ ui/                   # 12 个基础件
    │  ├─ layout/               # AppHeader  AppFooter  AppLogo  MobileTabBar  AuthShell  PageStub
-   │  └─ journal/              # C：Card / Wall / Form / RatingInput / StatusTabs
+   │  ├─ journal/              # C：Card / Wall / Form / RatingInput / StatusTabs
+   │  └─ forum/                # D：BoardTabs / PostCard / PostForm / LikeButton / CommentList / CommentItem
    └─ views/                   # auth / anime / journal / forum / profile
 ```
 
@@ -136,6 +146,7 @@ Hash 模式（`createWebHashHistory`），静态托管不需要 404 回退。
 | 登录态 | [src/stores/session.js](src/stores/session.js) |
 | 表单、Toast、分页、统计 | [src/composables/](src/composables) |
 | 手帐模块（C）的实现与组件 | [src/views/journal/](src/views/journal) · [src/components/journal/](src/components/journal) |
+| 论坛模块（D）的实现与组件 | [src/views/forum/](src/views/forum) · [src/components/forum/](src/components/forum) |
 
 ## 技术栈与硬性约束
 
@@ -167,7 +178,7 @@ Hash 模式（`createWebHashHistory`），静态托管不需要 404 回退。
 | **A 组长 · 架构** | 工程地基、数据层、公共件、登录注册、集成与部署 | `package.json` `vite.config.js` `router` `styles` `types` `data` `stores` `composables` `utils` `components/ui` `components/layout` `App.vue` `main.js` |
 | **B · 番剧库** | 检索筛选排序分页、双视图、详情弹窗 | `views/anime` |
 | **C · 手帐** | 手帐墙、编辑表单、详情 | `views/journal` `components/journal` `assets/journal` |
-| **D · 论坛** | 列表、发帖、详情、评论点赞 | `views/forum` |
+| **D · 论坛** | 列表、发帖、详情、评论点赞 | `views/forum` `components/forum` |
 | **E · 个人中心** | 资料卡、四图可视化、重置数据 | `views/profile` |
 
 一句话规则：**一人一间屋**——B/C/D/E 只改自己 `views` 下的文件，公共件有需求找 A，不改别人的屋。
