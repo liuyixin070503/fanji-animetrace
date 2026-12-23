@@ -47,7 +47,7 @@ npm run dev        # http://localhost:5173
 | 番剧库 | [/library](src/views/anime/AnimeLibraryView.vue) | B | 四张统计卡 · 搜索（标题/日文名/制作公司/标签，300ms 防抖 + 命中高亮）· 标签/状态/年份组合筛选 · 三种排序 · 8 条/页分页 · 海报墙/列表双视图 · 详情弹窗 · 收藏 |
 | 手帐 | [/journal](src/views/journal/JournalView.vue) · [/journal/new](src/views/journal/JournalEditView.vue) · [/journal/:id](src/views/journal/JournalDetailView.vue) | C | 手帐墙（状态 tab 计数 / 排序 / 空态）· 新建/编辑表单（导入查重、进度夹取、0.5 步进评分）· 详情与二次确认删除 |
 | 论坛 | [/forum](src/views/forum/ForumListView.vue) · [/forum/new](src/views/forum/PostCreateView.vue) · [/forum/:id](src/views/forum/PostDetailView.vue) | D | 板块 tab 计数与筛选 · 三种排序（最新回复 / 最热 / 最新发布，热度=赞×2+评×3）· 6 条/页分页与 URL 同步 · 发帖校验（标题 5–40 / 正文 10–500 / 关联番剧）· 帖子详情 · 评论实时追加 · 点赞防重 |
-| 个人中心 | [/profile](src/views/profile/ProfileView.vue) | E | 资料卡 · 状态环图 · 评分柱图 · 标签条形图 · 月度热力图 · 重置数据 |
+| 个人中心 | [/profile](src/views/profile/ProfileView.vue) | E · 李宏伟（2312627） | 资料编辑与头像配色 · 四张统计卡 · 状态环图 · 评分柱图 · 标签条形图 · 月度热力图 · 二次确认重置数据 |
 
 ## 手帐模块（C 交付说明）
 
@@ -76,6 +76,15 @@ npm run dev        # http://localhost:5173
 - **URL 契约与热度公式**：`?board=&sort=&page=` 与地址栏双向同步，刷新、前进后退、分享链接均可复现同一状态，越界页码（如 `?page=99`）自动纠正回第 1 页；热度公式固定为 `热度 = 点赞数 × 2 + 评论数 × 3`，同分按发帖时间倒序兜底。
 - **关键交互与边界**：标题严格校验有效字数 5–40 字、正文 10–500 字，失焦与提交双重校验，越界定位并聚焦首个错误字段；空评论严格拦截（1–200 字），发送后即时追加至末尾并清空输入框；同一用户靠 `likedBy` 数组天然防重，再点取消且刷新保留；关联番剧跳番剧库或写手帐均只走 URL query，零跨模块依赖。
 - **自检**：`npm run lint && npm run verify && npm run build` 全绿；1440 / 768 / 375 多断点实测无横向滚动与遮挡。
+
+## 个人中心模块（E 交付说明）
+
+- **负责人**：李宏伟，学号 `2312627`；实现文件为 `src/views/profile/ProfileView.vue`，未越过角色 E 的目录边界修改公共数据契约或其他业务模块。
+- **资料与概览**：展示头像、账号、昵称、简介、加入时间与手帐数；编辑弹窗支持昵称、40 字简介和六种头像配色，保存统一走 `db.updateUser()` 并同步 Pinia 会话。
+- **统计口径**：四张数字卡及全部图表只消费 `useStats()`，包括追番总数、已看完、平均评分、论坛发帖，以及状态分布、评分分布、Top 6 标签偏好和当年 12×4 月度热力图，保证与番剧库、手帐页数字一致。
+- **图表实现**：状态环图使用原生 SVG `circle` 与 `stroke-dasharray`，评分柱图、标签横条和热力图使用原生 CSS，不引入 UI 库或图表库；375 / 768 / 1024 / 1440 宽度下均会响应式降级。
+- **数据重置**：危险操作通过公共 `ConfirmDialog` 二次确认，调用 `db.resetAll()` 恢复种子并清理会话，完成后回到登录页。
+- **自检**：提交前运行 `npm run lint && npm run verify && npm run build`。
 
 ## 路由表
 
@@ -179,7 +188,7 @@ Hash 模式（`createWebHashHistory`），静态托管不需要 404 回退。
 | **B · 番剧库** | 检索筛选排序分页、双视图、详情弹窗 | `views/anime` |
 | **C · 手帐** | 手帐墙、编辑表单、详情 | `views/journal` `components/journal` `assets/journal` |
 | **D · 论坛** | 列表、发帖、详情、评论点赞 | `views/forum` `components/forum` |
-| **E · 个人中心** | 资料卡、四图可视化、重置数据 | `views/profile` |
+| **E · 个人中心（李宏伟，2312627）** | 资料编辑、四张统计卡、四图可视化、重置数据 | `views/profile` |
 
 一句话规则：**一人一间屋**——B/C/D/E 只改自己 `views` 下的文件，公共件有需求找 A，不改别人的屋。
 
